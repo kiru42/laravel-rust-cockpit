@@ -1,0 +1,38 @@
+{
+ "healthz": {
+  "rust": [
+   200,
+   37
+  ]
+ },
+ "todos_html": {
+  "rust": [
+   200,
+   84988
+  ]
+ },
+ "todos_inertia_json": {
+  "rust": [
+   200,
+   82534
+  ]
+ },
+ "folders_html": {
+  "rust": [
+   200,
+   4065
+  ]
+ },
+ "search_html": {
+  "rust": [
+   200,
+   10792
+  ]
+ },
+ "note_html": {
+  "rust": [
+   200,
+   3732
+  ]
+ }
+}

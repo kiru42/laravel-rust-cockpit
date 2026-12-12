@@ -1,0 +1,9 @@
+{
+ "rust": {
+  "vmrss_kb": 129372,
+  "vmhwm_kb": 418936,
+  "pss_kb": 126995,
+  "threads": 14,
+  "procs": 1
+ }
+}

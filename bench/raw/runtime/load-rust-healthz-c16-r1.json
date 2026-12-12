@@ -1,0 +1,32 @@
+{
+ "rps": 8018.579527984228,
+ "p50_ms": 1.0274940000000001,
+ "p95_ms": 6.004077,
+ "p99_ms": 15.349224999999999,
+ "avg_ms": 1.984322854685657,
+ "requests": 240699,
+ "ok_2xx": 240699,
+ "non_2xx": 0,
+ "errors": 0,
+ "status_codes": {
+  "200": 240699
+ },
+ "error_kinds": {},
+ "peak_vmrss_kb": 45792,
+ "cpu_s": 41.39,
+ "cpu_ms_per_1k_req": 171.9575070939223,
+ "loadavg_before": [
+  "8.03",
+  "6.22",
+  "6.64"
+ ],
+ "loadavg_after": [
+  "7.92",
+  "6.34",
+  "6.67"
+ ],
+ "app": "rust",
+ "scenario": "healthz",
+ "concurrency": 16,
+ "run": 1
+}

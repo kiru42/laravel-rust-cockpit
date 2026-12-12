@@ -1,0 +1,37 @@
+{
+ "lang": "rust",
+ "root": "rust",
+ "categories": {
+  "backend": {
+   "files": 79,
+   "lines": 7149,
+   "code": 6772
+  },
+  "frontend": {
+   "files": 32,
+   "lines": 3437,
+   "code": 3397
+  },
+  "backend_tests": {
+   "files": 35,
+   "lines": 2993,
+   "code": 2970
+  },
+  "frontend_tests": {
+   "files": 3,
+   "lines": 115,
+   "code": 113
+  },
+  "templates": {
+   "files": 1,
+   "lines": 19,
+   "code": 19
+  },
+  "css": {
+   "files": 2,
+   "lines": 573,
+   "code": 568
+  }
+ },
+ "commit": "4bf8779c3cab"
+}

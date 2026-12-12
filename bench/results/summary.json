@@ -1,0 +1,905 @@
+{
+ "title": "One app, four frameworks: Laravel for Go, Laravel for Rust, Phoenix LiveView, Loco (cockpit ports)",
+ "machine": {
+  "cpu_model": "AMD EPYC Processor (with IBPB)",
+  "cpus": 6,
+  "threads_per_core": "1",
+  "ram_gb": 11.7,
+  "kernel": "6.8.0-149-generic",
+  "os": "Ubuntu 24.04.5 LTS",
+  "virtualisation": "kvm",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "elixir": "Elixir 1.20.5 (compiled with Erlang/OTP 29)",
+  "otp": "29",
+  "node": "v26.12.1",
+  "npm": "12.0.2",
+  "framework_go": "go.laravel.com v0.2.0",
+  "framework_rust": "laravel-rust v0.2.0",
+  "framework_phoenix": "phoenix 1.8.17, phoenix_live_view 1.2.15, bandit",
+  "framework_loco": "loco-rs 1.4.0",
+  "date": "2026-12-08T14:11:38+0100",
+  "note": "Shared VPS: production services (databases, web apps, CI runner, the four ports' own prod/dev instances) and other jobs were running; load average logged per measurement; every bench process under nice 10.",
+  "go_port_commit": "9378466b990e",
+  "rust_port_commit": "4bf8779c3cab",
+  "phoenix_port_commit": "81cea529a98b",
+  "loco_port_commit": "338f9c3a3d0b"
+ },
+ "history": "history/2026-12-07-go-vs-rust/ (first 2-way run, same protocol, Go and Rust only)",
+ "build": {
+  "rust": {
+   "runs": 2,
+   "cold_release_build_s": {
+    "median": 748.33,
+    "min": 723.91,
+    "max": 772.74,
+    "n": 2
+   },
+   "cold_release_peak_rss_mb": 953.0,
+   "incremental_release_build_s": {
+    "median": 70.95,
+    "min": 66.67,
+    "max": 96.77,
+    "n": 6
+   },
+   "cold_test_build_s": {
+    "median": 346.97,
+    "min": 312.68,
+    "max": 381.25,
+    "n": 2
+   },
+   "test_suite_run_s": {
+    "median": 15.96,
+    "min": 12.78,
+    "max": 28.94,
+    "n": 6
+   },
+   "frontend_build_s": {
+    "median": 9.38,
+    "min": 7.3,
+    "max": 11.45,
+    "n": 2
+   },
+   "build_cache_after_release_gb": 1.15,
+   "build_cache_release_plus_tests_gb": 4.87,
+   "loadavg_before_runs": [
+    "10.79/9.29/8.26",
+    "7.85/8.39/8.67"
+   ],
+   "loadavg_after_runs": [
+    "7.85/8.39/8.67",
+    "5.57/6.66/7.52"
+   ],
+   "toolchain": "1.100.1",
+   "artefact_mb": 48.5,
+   "artefact_kind": "binary as shipped (release profile)",
+   "binary_stripped_mb": 35.1,
+   "runtime_files_mb": 1.0,
+   "runtime_files_kind": "public + resources/views",
+   "incremental_debug_build_s": {
+    "median": 8.92,
+    "min": 8.58,
+    "max": 11.58,
+    "n": 3
+   },
+   "first_debug_build_s": 60.26
+  }
+ },
+ "build_method": "Release build from a fresh `git archive` copy of main with private, empty compile caches (GOCACHE / CARGO_TARGET_DIR + CARGO_BUILD_BUILD_DIR / Mix _build), downloaded sources already present (no network). All pinned to the same 3 CPUs (taskset -c 3-5), 3 parallel jobs (go -p 3, CARGO_BUILD_JOBS=3, 3 BEAM schedulers), nice 10, 2 runs each, one compiler at a time. Go: CGO_ENABLED=0 go build -trimpath -ldflags '-s -w'. Rust and Loco: cargo build --release --locked. Phoenix: MIX_ENV=prod mix compile + mix release (cold release = both); mix assets.deploy (tailwind + esbuild + digest) is timed apart as the frontend build, like npm run build (Vite) for the two Inertia ports; Loco has no frontend build. Incremental = add one public item to the todos handler / LiveView, rebuild the release (3 edits per run). Cold test build = go test -run NONE ./... / cargo test --no-run / MIX_ENV=test mix compile, after the release build. Test suite run = go test -count=1 ./... / cargo test / mix test, already compiled. Dev loop (build_dev.sh) = go build / cargo build (debug) / MIX_ENV=dev mix compile after the same kind of edit.",
+ "ci": {
+  "rust": {
+   "n": 18,
+   "median_s": 101.5,
+   "min_s": 57.0,
+   "max_s": 336.0
+  }
+ },
+ "ci_method": "GitHub Actions run wall time (timing API run_duration_ms) of every successful push run on main of the private repos (GitHub-hosted runners, warm caches: setup-go / Swatinem rust-cache / actions/cache on deps+_build). The workflows do not do the same work: Go = 1 job (frontend check/test/build + vet + tests + build); Rust = 2 parallel jobs (Rust fmt/clippy/tests + frontend); Phoenix = 1 job (format, compile --warnings-as-errors, mix test, no release); Loco = 1 job (fmt, clippy, tests).",
+ "loc": {
+  "rust": {
+   "backend": 6772,
+   "frontend": 3397,
+   "backend_tests": 2970,
+   "frontend_tests": 113,
+   "templates": 19,
+   "css": 568
+  }
+ },
+ "loc_method": "scripts/loc.py on clean `git archive` copies: non-blank, non-comment lines (Elixir @moduledoc/@doc heredocs count as comments, like Rust /// docs); Rust #[cfg(test)] modules count as tests; Phoenix LiveView ~H templates live inside .ex files and count as backend; vendored JS and fixtures excluded.",
+ "deps": {
+  "rust": {
+   "commit": "4bf8779c3cab",
+   "direct": 18,
+   "direct_dev": 1,
+   "lock_packages": 440,
+   "in_artifact": 349,
+   "in_artifact_note": "crates in `cargo tree -e normal` for linux (workspace crates excluded: own package)",
+   "npm": {
+    "direct": 13,
+    "dev": 5,
+    "lock_packages": 268
+   }
+  }
+ },
+ "runtime": {
+  "rust": {
+   "startup_ms": {
+    "median": 36.6,
+    "min": 27.0,
+    "max": 88.8,
+    "n": 10
+   },
+   "startup_rss_mb_median": 33.7,
+   "startup_pss_mb_median": 31.6,
+   "idle_after_start": {
+    "rss_mb": 33.9,
+    "pss_mb": 31.8,
+    "threads": 4,
+    "procs": 1
+   },
+   "idle_after_load": {
+    "rss_mb": 126.3,
+    "pss_mb": 124.0,
+    "threads": 14,
+    "procs": 1
+   },
+   "idle_60s_after_load": {
+    "rss_mb": 155.0,
+    "pss_mb": 152.6,
+    "threads": 14,
+    "procs": 1
+   },
+   "idle_after_write": {
+    "rss_mb": 231.8,
+    "pss_mb": 229.5,
+    "threads": 8,
+    "procs": 1
+   },
+   "peak_rss_under_load_mb": 409.6
+  },
+  "load": [
+   {
+    "app": "rust",
+    "scenario": "folders_html",
+    "concurrency": 1,
+    "runs": 3,
+    "rps_median": 35.2,
+    "rps_min": 32.6,
+    "rps_max": 45.9,
+    "p50_ms": 19.37,
+    "p95_ms": 64.58,
+    "p99_ms": 161.16,
+    "p99_ms_min": 118.97,
+    "p99_ms_max": 203.39,
+    "requests_total": 3413,
+    "non_2xx_total": 0,
+    "errors_total": 0,
+    "status_codes": {
+     "200": 3413
+    },
+    "cpu_ms_per_1k_req": 17880.8,
+    "peak_rss_mb": 109.1,
+    "loadavg_1m_before_runs": [
+     "7.43",
+     "11.77",
+     "7.09"
+    ]
+   },
+   {
+    "app": "rust",
+    "scenario": "folders_html",
+    "concurrency": 16,
+    "runs": 3,
+    "rps_median": 95.3,
+    "rps_min": 83.7,
+    "rps_max": 112.9,
+    "p50_ms": 79.45,
+    "p95_ms": 603.19,
+    "p99_ms": 1678.0,
+    "p99_ms_min": 1389.89,
+    "p99_ms_max": 1745.99,
+    "requests_total": 8847,
+    "non_2xx_total": 0,
+    "errors_total": 0,
+    "status_codes": {
+     "200": 8847
+    },
+    "cpu_ms_per_1k_req": 13298.9,
+    "peak_rss_mb": 115.5,
+    "loadavg_1m_before_runs": [
+     "9.05",
+     "6.99",
+     "5.45"
+    ]
+   },
+   {
+    "app": "rust",
+    "scenario": "folders_html",
+    "concurrency": 64,
+    "runs": 3,
+    "rps_median": 139.4,
+    "rps_min": 55.8,
+    "rps_max": 140.6,
+    "p50_ms": 400.05,
+    "p95_ms": 810.43,
+    "p99_ms": 1552.39,
+    "p99_ms_min": 1406.71,
+    "p99_ms_max": 4426.46,
+    "requests_total": 10578,
+    "non_2xx_total": 2,
+    "errors_total": 0,
+    "status_codes": {
+     "200": 10576,
+     "500": 2
+    },
+    "cpu_ms_per_1k_req": 11124.6,
+    "peak_rss_mb": 225.4,
+    "loadavg_1m_before_runs": [
+     "12.40",
+     "10.78",
+     "9.81"
+    ]
+   },
+   {
+    "app": "rust",
+    "scenario": "healthz",
+    "concurrency": 1,
+    "runs": 3,
+    "rps_median": 1036.2,
+    "rps_min": 883.4,
+    "rps_max": 1037.8,
+    "p50_ms": 0.53,
+    "p95_ms": 2.86,
+    "p99_ms": 7.04,
+    "p99_ms_min": 6.13,
+    "p99_ms_max": 8.87,
+    "requests_total": 88747,
+    "non_2xx_total": 0,
+    "errors_total": 0,
+    "status_codes": {
+     "200": 88747
+    },
+    "cpu_ms_per_1k_req": 559.9,
+    "peak_rss_mb": 151.1,
+    "loadavg_1m_before_runs": [
+     "4.66",
+     "9.08",
+     "5.77"
+    ]
+   },
+   {
+    "app": "rust",
+    "scenario": "healthz",
+    "concurrency": 16,
+    "runs": 3,
+    "rps_median": 10713.4,
+    "rps_min": 8018.6,
+    "rps_max": 12723.7,
+    "p50_ms": 0.94,
+    "p95_ms": 3.83,
+    "p99_ms": 10.37,
+    "p99_ms_min": 6.78,
+    "p99_ms_max": 15.35,
+    "requests_total": 944258,
+    "non_2xx_total": 0,
+    "errors_total": 0,
+    "status_codes": {
+     "200": 944258
+    },
+    "cpu_ms_per_1k_req": 154.8,
+    "peak_rss_mb": 140.6,
+    "loadavg_1m_before_runs": [
+     "8.03",
+     "7.36",
+     "6.20"
+    ]
+   },
+   {
+    "app": "rust",
+    "scenario": "healthz",
+    "concurrency": 64,
+    "runs": 3,
+    "rps_median": 10985.1,
+    "rps_min": 9998.0,
+    "rps_max": 12879.6,
+    "p50_ms": 3.78,
+    "p95_ms": 14.71,
+    "p99_ms": 31.42,
+    "p99_ms_min": 24.82,
+    "p99_ms_max": 47.09,
+    "requests_total": 1017842,
+    "non_2xx_total": 0,
+    "errors_total": 0,
+    "status_codes": {
+     "200": 1017842
+    },
+    "cpu_ms_per_1k_req": 156.6,
+    "peak_rss_mb": 140.8,
+    "loadavg_1m_before_runs": [
+     "9.64",
+     "6.96",
+     "9.15"
+    ]
+   },
+   {
+    "app": "rust",
+    "scenario": "note_html",
+    "concurrency": 1,
+    "runs": 3,
+    "rps_median": 77.2,
+    "rps_min": 45.3,
+    "rps_max": 98.4,
+    "p50_ms": 9.64,
+    "p95_ms": 28.59,
+    "p99_ms": 59.81,
+    "p99_ms_min": 46.3,
+    "p99_ms_max": 168.99,
+    "requests_total": 6631,
+    "non_2xx_total": 0,
+    "errors_total": 0,
+    "status_codes": {
+     "200": 6631
+    },
+    "cpu_ms_per_1k_req": 5621.2,
+    "peak_rss_mb": 151.8,
+    "loadavg_1m_before_runs": [
+     "6.25",
+     "10.35",
+     "6.29"
+    ]
+   },
+   {
+    "app": "rust",
+    "scenario": "note_html",
+    "concurrency": 16,
+    "runs": 3,
+    "rps_median": 116.2,
+    "rps_min": 103.9,
+    "rps_max": 207.2,
+    "p50_ms": 47.85,
+    "p95_ms": 493.29,
+    "p99_ms": 1599.01,
+    "p99_ms_min": 865.78,
+    "p99_ms_max": 1642.38,
+    "requests_total": 13033,
+    "non_2xx_total": 1,
+    "errors_total": 0,
+    "status_codes": {
+     "200": 13032,
+     "500": 1
+    },
+    "cpu_ms_per_1k_req": 5268.3,
+    "peak_rss_mb": 150.4,
+    "loadavg_1m_before_runs": [
+     "5.45",
+     "7.10",
+     "6.33"
+    ]
+   },
+   {
+    "app": "rust",
+    "scenario": "note_html",
+    "concurrency": 64,
+    "runs": 3,
+    "rps_median": 131.2,
+    "rps_min": 90.2,
+    "rps_max": 140.9,
+    "p50_ms": 378.42,
+    "p95_ms": 1105.47,
+    "p99_ms": 1891.01,
+    "p99_ms_min": 1834.28,
+    "p99_ms_max": 2969.89,
+    "requests_total": 11156,
+    "non_2xx_total": 3,
+    "errors_total": 0,
+    "status_codes": {
+     "200": 11153,
+     "500": 3
+    },
+    "cpu_ms_per_1k_req": 4964.4,
+    "peak_rss_mb": 153.1,
+    "loadavg_1m_before_runs": [
+     "5.95",
+     "7.12",
+     "8.11"
+    ]
+   },
+   {
+    "app": "rust",
+    "scenario": "search_html",
+    "concurrency": 1,
+    "runs": 3,
+    "rps_median": 39.5,
+    "rps_min": 22.6,
+    "rps_max": 51.8,
+    "p50_ms": 16.58,
+    "p95_ms": 67.58,
+    "p99_ms": 169.89,
+    "p99_ms_min": 67.33,
+    "p99_ms_max": 277.98,
+    "requests_total": 3416,
+    "non_2xx_total": 0,
+    "errors_total": 0,
+    "status_codes": {
+     "200": 3416
+    },
+    "cpu_ms_per_1k_req": 15777.0,
+    "peak_rss_mb": 118.7,
+    "loadavg_1m_before_runs": [
+     "18.00",
+     "8.82",
+     "4.73"
+    ]
+   },
+   {
+    "app": "rust",
+    "scenario": "search_html",
+    "concurrency": 16,
+    "runs": 3,
+    "rps_median": 126.2,
+    "rps_min": 80.1,
+    "rps_max": 136.8,
+    "p50_ms": 71.64,
+    "p95_ms": 385.37,
+    "p99_ms": 1151.66,
+    "p99_ms_min": 1092.25,
+    "p99_ms_max": 2060.01,
+    "requests_total": 10368,
+    "non_2xx_total": 0,
+    "errors_total": 0,
+    "status_codes": {
+     "200": 10368
+    },
+    "cpu_ms_per_1k_req": 11513.2,
+    "peak_rss_mb": 196.0,
+    "loadavg_1m_before_runs": [
+     "6.26",
+     "8.65",
+     "4.39"
+    ]
+   },
+   {
+    "app": "rust",
+    "scenario": "search_html",
+    "concurrency": 64,
+    "runs": 3,
+    "rps_median": 96.6,
+    "rps_min": 95.5,
+    "rps_max": 142.8,
+    "p50_ms": 563.14,
+    "p95_ms": 1221.89,
+    "p99_ms": 1929.02,
+    "p99_ms_min": 1127.89,
+    "p99_ms_max": 1941.47,
+    "requests_total": 10338,
+    "non_2xx_total": 0,
+    "errors_total": 0,
+    "status_codes": {
+     "200": 10338
+    },
+    "cpu_ms_per_1k_req": 11570.1,
+    "peak_rss_mb": 218.3,
+    "loadavg_1m_before_runs": [
+     "6.23",
+     "6.32",
+     "6.40"
+    ]
+   },
+   {
+    "app": "rust",
+    "scenario": "todos_html",
+    "concurrency": 1,
+    "runs": 3,
+    "rps_median": 26.2,
+    "rps_min": 15.1,
+    "rps_max": 37.2,
+    "p50_ms": 29.58,
+    "p95_ms": 77.85,
+    "p99_ms": 150.1,
+    "p99_ms_min": 60.15,
+    "p99_ms_max": 349.32,
+    "requests_total": 2357,
+    "non_2xx_total": 0,
+    "errors_total": 0,
+    "status_codes": {
+     "200": 2357
+    },
+    "cpu_ms_per_1k_req": 29860.1,
+    "peak_rss_mb": 144.4,
+    "loadavg_1m_before_runs": [
+     "8.77",
+     "5.55",
+     "8.75"
+    ]
+   },
+   {
+    "app": "rust",
+    "scenario": "todos_html",
+    "concurrency": 16,
+    "runs": 3,
+    "rps_median": 65.6,
+    "rps_min": 41.8,
+    "rps_max": 78.0,
+    "p50_ms": 197.14,
+    "p95_ms": 526.56,
+    "p99_ms": 1092.16,
+    "p99_ms_min": 767.92,
+    "p99_ms_max": 3309.15,
+    "requests_total": 5664,
+    "non_2xx_total": 5,
+    "errors_total": 0,
+    "status_codes": {
+     "200": 5659,
+     "500": 5
+    },
+    "cpu_ms_per_1k_req": 26867.2,
+    "peak_rss_mb": 182.8,
+    "loadavg_1m_before_runs": [
+     "5.52",
+     "9.47",
+     "7.05"
+    ]
+   },
+   {
+    "app": "rust",
+    "scenario": "todos_html",
+    "concurrency": 64,
+    "runs": 3,
+    "rps_median": 70.7,
+    "rps_min": 58.1,
+    "rps_max": 73.3,
+    "p50_ms": 821.29,
+    "p95_ms": 1457.07,
+    "p99_ms": 2056.6,
+    "p99_ms_min": 1573.71,
+    "p99_ms_max": 2236.96,
+    "requests_total": 6247,
+    "non_2xx_total": 0,
+    "errors_total": 0,
+    "status_codes": {
+     "200": 6247
+    },
+    "cpu_ms_per_1k_req": 24019.3,
+    "peak_rss_mb": 409.6,
+    "loadavg_1m_before_runs": [
+     "7.62",
+     "10.02",
+     "11.25"
+    ]
+   },
+   {
+    "app": "rust",
+    "scenario": "todos_inertia_json",
+    "concurrency": 1,
+    "runs": 3,
+    "rps_median": 29.8,
+    "rps_min": 14.3,
+    "rps_max": 35.9,
+    "p50_ms": 26.0,
+    "p95_ms": 74.29,
+    "p99_ms": 145.74,
+    "p99_ms_min": 88.16,
+    "p99_ms_max": 447.16,
+    "requests_total": 2404,
+    "non_2xx_total": 0,
+    "errors_total": 0,
+    "status_codes": {
+     "200": 2404
+    },
+    "cpu_ms_per_1k_req": 24241.1,
+    "peak_rss_mb": 115.7,
+    "loadavg_1m_before_runs": [
+     "8.08",
+     "10.46",
+     "8.36"
+    ]
+   },
+   {
+    "app": "rust",
+    "scenario": "todos_inertia_json",
+    "concurrency": 16,
+    "runs": 3,
+    "rps_median": 80.4,
+    "rps_min": 75.3,
+    "rps_max": 87.8,
+    "p50_ms": 143.89,
+    "p95_ms": 478.77,
+    "p99_ms": 1226.0,
+    "p99_ms_min": 995.83,
+    "p99_ms_max": 1276.61,
+    "requests_total": 7387,
+    "non_2xx_total": 0,
+    "errors_total": 0,
+    "status_codes": {
+     "200": 7387
+    },
+    "cpu_ms_per_1k_req": 20575.9,
+    "peak_rss_mb": 130.1,
+    "loadavg_1m_before_runs": [
+     "7.94",
+     "7.18",
+     "7.48"
+    ]
+   },
+   {
+    "app": "rust",
+    "scenario": "todos_inertia_json",
+    "concurrency": 64,
+    "runs": 3,
+    "rps_median": 63.7,
+    "rps_min": 55.2,
+    "rps_max": 78.3,
+    "p50_ms": 879.89,
+    "p95_ms": 1858.19,
+    "p99_ms": 2717.56,
+    "p99_ms_min": 1679.09,
+    "p99_ms_max": 3214.58,
+    "requests_total": 6087,
+    "non_2xx_total": 0,
+    "errors_total": 0,
+    "status_codes": {
+     "200": 6087
+    },
+    "cpu_ms_per_1k_req": 22807.9,
+    "peak_rss_mb": 307.9,
+    "loadavg_1m_before_runs": [
+     "8.08",
+     "9.90",
+     "8.23"
+    ]
+   }
+  ],
+  "response_check": {
+   "healthz": {
+    "rust": [
+     200,
+     37
+    ]
+   },
+   "todos_html": {
+    "rust": [
+     200,
+     84988
+    ]
+   },
+   "todos_inertia_json": {
+    "rust": [
+     200,
+     82534
+    ]
+   },
+   "folders_html": {
+    "rust": [
+     200,
+     4065
+    ]
+   },
+   "search_html": {
+    "rust": [
+     200,
+     10792
+    ]
+   },
+   "note_html": {
+    "rust": [
+     200,
+     3732
+    ]
+   }
+  },
+  "write": {
+   "rust_c4": {
+    "writes_ok": 480,
+    "failures": 0,
+    "writes_per_s": 16.45170434654492,
+    "tick_post_ms": {
+     "n": 240,
+     "p50": 170.86973995901644,
+     "p95": 332.63492095284164,
+     "p99": 458.94452184438705,
+     "max": 774.294296046719,
+     "mean": 195.08898040997641
+    },
+    "undo_post_ms": {
+     "n": 240,
+     "p50": 171.87918303534389,
+     "p95": 334.0802928432822,
+     "p99": 696.3992121163756,
+     "max": 845.9208330605179,
+     "mean": 196.9426047774808
+    },
+    "tick_cycle_ms": {
+     "n": 240,
+     "p50": 203.63038103096187,
+     "p95": 425.89513398706913,
+     "p99": 592.1478581149131,
+     "max": 828.0937459785491,
+     "mean": 236.89991213129056
+    },
+    "undo_cycle_ms": {
+     "n": 240,
+     "p50": 205.41830314323306,
+     "p95": 401.12264011986554,
+     "p99": 741.5873850695789,
+     "max": 932.9713929910213,
+     "mean": 238.19062410620973
+    },
+    "ws_join_ms": null,
+    "cpu_s": 16.01,
+    "wall_s": 29.17630841699429,
+    "fail_samples": []
+   },
+   "rust_c1": {
+    "writes_ok": 120,
+    "failures": 0,
+    "writes_per_s": 9.799945482663093,
+    "tick_post_ms": {
+     "n": 60,
+     "p50": 51.76331987604499,
+     "p95": 107.23963985219598,
+     "p99": 147.17706199735403,
+     "max": 341.22620802372694,
+     "mean": 64.4836575180913
+    },
+    "undo_post_ms": {
+     "n": 60,
+     "p50": 58.105370961129665,
+     "p95": 97.5865360815078,
+     "p99": 113.54578007012606,
+     "max": 127.9878478962928,
+     "mean": 65.85028921642031
+    },
+    "tick_cycle_ms": {
+     "n": 60,
+     "p50": 83.09713378548622,
+     "p95": 160.66587902605534,
+     "p99": 226.86187899671495,
+     "max": 369.2453580442816,
+     "mean": 98.92746521703278
+    },
+    "undo_cycle_ms": {
+     "n": 60,
+     "p50": 88.18297064863145,
+     "p95": 149.09600000828505,
+     "p99": 165.27644894085824,
+     "max": 166.8496539350599,
+     "mean": 98.00396272912621
+    },
+    "ws_join_ms": null,
+    "cpu_s": 4.42,
+    "wall_s": 12.244966077851132,
+    "fail_samples": []
+   }
+  },
+  "env": {
+   "date": "2026-12-08T14:06:56+0100",
+   "duration_s": 30,
+   "runs": 3,
+   "app_cpus": "4-5",
+   "load_cpus": "0-3",
+   "apps": {
+    "rust": 4490
+   },
+   "oha": "oha 1.17.0",
+   "loadavg_start": [
+    "3.36",
+    "5.54",
+    "6.66"
+   ]
+  },
+  "env-end": {
+   "loadavg_end": [
+    "3.62",
+    "5.08",
+    "6.46"
+   ],
+   "date": "2026-12-08T16:06:39+0100"
+  },
+  "beam_sensitivity": {
+   "default": {
+    "todos_html": {
+     "rps_median": 8.0,
+     "cpu_ms_per_1k_req": 196087.6,
+     "p95_ms": 2919.06,
+     "runs": 2
+    },
+    "healthz": {
+     "rps_median": 2467.5,
+     "cpu_ms_per_1k_req": 659.8,
+     "p95_ms": 13.98,
+     "runs": 2
+    }
+   },
+   "sbwt-none": {
+    "todos_html": {
+     "rps_median": 5.4,
+     "cpu_ms_per_1k_req": 237628.2,
+     "p95_ms": 3511.96,
+     "runs": 2
+    },
+    "healthz": {
+     "rps_median": 1445.1,
+     "cpu_ms_per_1k_req": 798.4,
+     "p95_ms": 27.31,
+     "runs": 2
+    }
+   }
+  },
+  "beam_sensitivity_method": "Phoenix only, after the main run, c16, 2 runs x 30 s: release as benchmarked vs the same with ELIXIR_ERL_OPTIONS='+sbwt none +sbwtdcpu none +sbwtdio none' (no scheduler busy-wait).",
+  "phoenix_write_c4_rerun": {
+   "writes_ok": 73,
+   "failures": 4,
+   "iterations_per_worker": 10,
+   "tick_cycle_ms": {
+    "n": 37,
+    "p50": 2210.911778965965,
+    "p95": 2712.055631214753,
+    "p99": 3178.2324120867997,
+    "max": 3178.2324120867997,
+    "mean": 2139.878960578023
+   }
+  },
+  "phoenix_write_postfix": {
+   "c1": {
+    "writes_ok": 120,
+    "failures": 0,
+    "iterations_per_worker": 60,
+    "writes_per_s": 3.792077457449516,
+    "tick_cycle_ms": {
+     "n": 60,
+     "p50": 313.5678358376026,
+     "p95": 489.9979068432003,
+     "p99": 556.5077839419246,
+     "max": 646.7758780345321,
+     "mean": 330.8724662483049
+    },
+    "undo_cycle_ms": {
+     "n": 60,
+     "p50": 178.96589497104287,
+     "p95": 289.4377391785383,
+     "p99": 364.44779485464096,
+     "max": 487.2931658755988,
+     "mean": 189.49660496242964
+    }
+   },
+   "c4": {
+    "writes_ok": 480,
+    "failures": 0,
+    "iterations_per_worker": 60,
+    "writes_per_s": 1.8019242574214802,
+    "tick_cycle_ms": {
+     "n": 240,
+     "p50": 2154.9286919180304,
+     "p95": 3727.0561850164086,
+     "p99": 4863.52726793848,
+     "max": 7655.345225939527,
+     "mean": 2301.0105337617765
+    },
+    "undo_cycle_ms": {
+     "n": 240,
+     "p50": 1880.2101949695498,
+     "p95": 3381.1097440775484,
+     "p99": 6623.567405156791,
+     "max": 7754.824010888115,
+     "mean": 2032.9092876781942
+    }
+   }
+  },
+  "non_2xx_total": {
+   "rust": 11
+  },
+  "requests_total": {
+   "rust": 2158773
+  }
+ },
+ "runtime_method": "Release builds (Go, Rust, Loco binaries; Phoenix mix release), each in a transient systemd scope AllowedCPUs=4-5 CPUQuota=200% under nice 10, bound to 127.0.0.1 with the dev Access bypass: Go/Rust APP_ENV=local, Loco LOCO_ENV=development (same release binary), Phoenix = prod release with a one-line bench patch that accepts the bypass on 127.0.0.1 (bench-patch-phoenix.diff, also logger level warning as LOG_LEVEL=warning for the others). Ports 4480 / 4490 / 4580 / 4590. Each app has its own SQLite file and its own copy of the same fictional brain (gen_brain.py, seed 42, --today 2026-12-08). oha 1.17 pinned to CPUs 0-3 (nice 10), keep-alive, one session cookie reused; 3 s warm-up then 30 s per run, 3 runs, app order rotated per run; medians. CPU = utime+stime delta of every process of the app's session from /proc/<pid>/stat per 1000 requests (the BEAM release = beam.smp + erl_child_setup). RSS = sum of VmRSS, PSS = sum of smaps_rollup Pss over the same processes; peak = 4 Hz RSS sampling during runs. Startup = spawn (taskset 4-5) to first 200 on /healthz, 10 runs. Writes: tick + undo (each a git commit) through each app's real UI flow (Inertia POST + GET, HTML form POST + GET, LiveView websocket event), 1 and 4 concurrent workers on different Roadmap files, 60 iterations each.",
+ "notes": [
+  "Shared 6-vCPU VPS: production services (incl. the four ports' own prod/dev instances) and other jobs ran during every measurement; load average logged per run. Compare medians and read the min-max spread.",
+  "Phoenix pages are LiveViews: a browser visit = this HTTP render + a websocket mount that renders again. The load scenarios measure the HTTP render only; ws_join_ms in the write test measures the mount.",
+  "Inertia JSON (X-Inertia GET) exists only for the two Laravel ports.",
+  "Caching differs and is part of each port's design: Phoenix and Loco keep the note library (search, note pages, map) in memory, keyed by the brain's git HEAD; Go and Rust re-read and parse it on every request. The todos and folders pages re-read the brain from disk in all four ports, hence low absolute throughput on 2 CPUs: compare frameworks on those pages, read search/note as 'with vs without a cache'.",
+  "In the main run, Phoenix writes with 4 concurrent LiveViews failed part of the time: the port's write lock (`:global.trans({Write, :brain}, ...)`) used a constant requester id, so it excluded nobody (checked in erl) and concurrent git commits raced -> `brain write failed: :git` -> the LiveView crashed and the client rejoined. Main run: see write.phoenix_c4; a 10-iteration re-run in raw/runtime-phoenix-write-rerun/ failed less often: the failure count is not a stable metric, the bug is. Compare write latency on 1 writer. Fixed before publication (cockpit-phoenix #34, PR #35: requester = self()); the write scenario alone re-run on the fixed release (raw/runtime-phoenix-write-postfix/, same fictional brain, 60 iterations) has 0 failures with 1 and 4 writers (runtime.phoenix_write_postfix). The other numbers are those of the main run, not re-measured.",
+  "500s on the Laravel ports under concurrency = SQLite `database is locked` on the session row (SESSION_DRIVER=database, one session cookie shared by all load connections); Phoenix and Loco keep no session row.",
+  "Write cycle: Go/Rust/Loco = POST + the GET that follows (PRG); Phoenix = one websocket event whose reply carries the re-rendered diff. With 4 workers, Phoenix also re-renders every open LiveView after each commit (live updates of other tabs)."
+ ]
+}

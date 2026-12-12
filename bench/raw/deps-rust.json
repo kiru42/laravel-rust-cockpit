@@ -1,0 +1,13 @@
+{
+ "commit": "4bf8779c3cab",
+ "direct": 18,
+ "direct_dev": 1,
+ "lock_packages": 440,
+ "in_artifact": 349,
+ "in_artifact_note": "crates in `cargo tree -e normal` for linux (workspace crates excluded: own package)",
+ "npm": {
+  "direct": 13,
+  "dev": 5,
+  "lock_packages": 268
+ }
+}

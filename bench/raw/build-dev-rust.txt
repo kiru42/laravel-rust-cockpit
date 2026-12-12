@@ -1,0 +1,11 @@
+date=2026-12-08T14:00:34+01:00
+loadavg_before=7.35/7.38/7.47
+first_debug_build_wall_s=60.26
+first_debug_build_peak_rss_kb=822656
+incr_debug_1_wall_s=11.58
+incr_debug_1_peak_rss_kb=792904
+incr_debug_2_wall_s=8.58
+incr_debug_2_peak_rss_kb=794128
+incr_debug_3_wall_s=8.92
+incr_debug_3_peak_rss_kb=792480
+loadavg_after=5.19/6.69/7.22
